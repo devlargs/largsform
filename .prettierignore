@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+target/
+src-tauri/
+crates/
+specs/
+.specify/
+.claude/
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+.github/

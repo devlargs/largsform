@@ -35,18 +35,18 @@ adds decoders and encoders, and the registry and 57-pair matrix test expand auto
 
 **Purpose**: Create the workspace, toolchain, and CI so every later task has a place to go.
 
-- [ ] T001 Create the Cargo workspace in `Cargo.toml` with members `crates/core` and `src-tauri`, `resolver = "2"`, edition 2021, a shared `[workspace.dependencies]` table (image 0.25 with features jpeg/png/tiff/gif/webp/ico/avif-native, thiserror, serde with derive, tempfile, tokio with rt-multi-thread/sync/macros), and `[profile.release]` with `lto = "thin"`, `codegen-units = 1`
-- [ ] T002 Create the `largsform-core` library crate in `crates/core/Cargo.toml` and `crates/core/src/lib.rs`, with empty modules `format`, `registry`, `converter`, `decode`, `encode`, `normalize`, `metadata`, `output`, `job`, `error`, matching plan.md's layout. Declare `#![forbid(unsafe_code)]` at the crate root
-- [ ] T003 Scaffold the Tauri 2 + Svelte 5 + TypeScript + Vite app at the repo root: `package.json` (pnpm, scripts `dev`, `build`, `tauri`, `lint`, `check`, `test`, `e2e`), `vite.config.ts`, `tsconfig.json`, `svelte.config.js`, `index.html`, `src/main.ts`, `src/App.svelte`, `src-tauri/Cargo.toml` (depends on `largsform-core` by path), `src-tauri/src/main.rs`, `src-tauri/src/lib.rs`, `src-tauri/tauri.conf.json` (productName "Largsform", identifier `dev.largs.largsform`)
-- [ ] T004 [P] Add `tauri-plugin-dialog` and `tauri-plugin-opener` (Rust + JS packages) and write `src-tauri/capabilities/default.json` granting only `core:default`, `dialog:allow-open`, `opener:allow-open-path`, `opener:allow-reveal-item-in-dir`. Do not add `fs` or `http` (research R17)
-- [ ] T005 [P] Set a strict CSP in `src-tauri/tauri.conf.json` (`default-src 'self'; img-src 'self' asset: data: blob:; style-src 'self' 'unsafe-inline'`), disable remote URLs, and set bundle targets `dmg`, `deb`, `appimage`, `nsis`, `msi` (research R18)
-- [ ] T006 [P] Configure Rust linting in `rustfmt.toml` and `clippy.toml`, plus workspace lints in `Cargo.toml` (`unsafe_code = "forbid"` for core, `clippy::unwrap_used = "deny"` outside tests)
-- [ ] T007 [P] Configure frontend linting and testing: `eslint.config.js` (typescript-eslint + eslint-plugin-svelte), `.prettierrc`, `vitest.config.ts` (jsdom, `@testing-library/svelte`, `vitest-axe` setup in `src/test-setup.ts`)
-- [ ] T008 [P] Write `scripts/fetch-pdfium.sh`, which downloads a pinned bblanchon/pdfium-binaries release for macOS (arm64 + x64), Linux x64, and Windows x64 into `src-tauri/resources/pdfium/<platform>/`, verifies the SHA-256 checksums listed in the script, and exits non-zero on mismatch. Add `src-tauri/resources/pdfium/` to `.gitignore` (research R6)
-- [ ] T009 [P] Create the CI workflow `.github/workflows/ci.yml`:
+- [X] T001 Create the Cargo workspace in `Cargo.toml` with members `crates/core` and `src-tauri`, `resolver = "2"`, edition 2021, a shared `[workspace.dependencies]` table (image 0.25 with features jpeg/png/tiff/gif/webp/ico/avif-native, thiserror, serde with derive, tempfile, tokio with rt-multi-thread/sync/macros), and `[profile.release]` with `lto = "thin"`, `codegen-units = 1`
+- [X] T002 Create the `largsform-core` library crate in `crates/core/Cargo.toml` and `crates/core/src/lib.rs`, with empty modules `format`, `registry`, `converter`, `decode`, `encode`, `normalize`, `metadata`, `output`, `job`, `error`, matching plan.md's layout. Declare `#![forbid(unsafe_code)]` at the crate root
+- [X] T003 Scaffold the Tauri 2 + Svelte 5 + TypeScript + Vite app at the repo root: `package.json` (pnpm, scripts `dev`, `build`, `tauri`, `lint`, `check`, `test`, `e2e`), `vite.config.ts`, `tsconfig.json`, `svelte.config.js`, `index.html`, `src/main.ts`, `src/App.svelte`, `src-tauri/Cargo.toml` (depends on `largsform-core` by path), `src-tauri/src/main.rs`, `src-tauri/src/lib.rs`, `src-tauri/tauri.conf.json` (productName "Largsform", identifier `dev.largs.largsform`)
+- [X] T004 [P] Add `tauri-plugin-dialog` and `tauri-plugin-opener` (Rust + JS packages) and write `src-tauri/capabilities/default.json` granting only `core:default`, `dialog:allow-open`, `opener:allow-open-path`, `opener:allow-reveal-item-in-dir`. Do not add `fs` or `http` (research R17)
+- [X] T005 [P] Set a strict CSP in `src-tauri/tauri.conf.json` (`default-src 'self'; img-src 'self' asset: data: blob:; style-src 'self' 'unsafe-inline'`), disable remote URLs, and set bundle targets `dmg`, `deb`, `appimage`, `nsis`, `msi` (research R18)
+- [X] T006 [P] Configure Rust linting in `rustfmt.toml` and `clippy.toml`, plus workspace lints in `Cargo.toml` (`unsafe_code = "forbid"` for core, `clippy::unwrap_used = "deny"` outside tests)
+- [X] T007 [P] Configure frontend linting and testing: `eslint.config.js` (typescript-eslint + eslint-plugin-svelte), `.prettierrc`, `vitest.config.ts` (jsdom, `@testing-library/svelte`, `vitest-axe` setup in `src/test-setup.ts`)
+- [X] T008 [P] Write `scripts/fetch-pdfium.sh`, which downloads a pinned bblanchon/pdfium-binaries release for macOS (arm64 + x64), Linux x64, and Windows x64 into `src-tauri/resources/pdfium/<platform>/`, verifies the SHA-256 checksums listed in the script, and exits non-zero on mismatch. Add `src-tauri/resources/pdfium/` to `.gitignore` (research R6)
+- [X] T009 [P] Create the CI workflow `.github/workflows/ci.yml`:
   - Matrix: `macos-latest`, `ubuntu-22.04`, `windows-latest`
   - Steps: install the Tauri system dependencies, `pnpm install`, `scripts/fetch-pdfium.sh`, `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `pnpm lint && pnpm check && pnpm test`, and `pnpm tauri build`, uploading the installers as artifacts (Constitution II)
-- [ ] T010 [P] Write `README.md` covering the project purpose, prerequisites, setup/run/test commands (link to `specs/001-image-conversion-mvp/quickstart.md`), and the branching model (`feat/*` from `main`, merge to `staging`, then PR to `main`)
+- [X] T010 [P] Write `README.md` covering the project purpose, prerequisites, setup/run/test commands (link to `specs/001-image-conversion-mvp/quickstart.md`), and the branching model (`feat/*` from `main`, merge to `staging`, then PR to `main`)
 
 ---
 
@@ -58,23 +58,23 @@ adds decoders and encoders, and the registry and 57-pair matrix test expand auto
 
 ### Core library
 
-- [ ] T011 Implement `ConversionError` in `crates/core/src/error.rs`:
+- [X] T011 Implement `ConversionError` in `crates/core/src/error.rs`:
   - Kinds: `Unsupported`, `Corrupt`, `TooLarge`, `ProtectedPdf`, `SourceMissing`, `OutputNotWritable`, `DiskFull`, `Cancelled`, `Internal`
   - Each kind has a plain-language `message()` naming the file and the next step, plus an optional `detail`
   - Implement `From<std::io::Error>`: map `NotFound` to `SourceMissing`, `PermissionDenied` to `OutputNotWritable`, and `StorageFull` to `DiskFull` (FR-026)
-- [ ] T012 Implement `Format` in `crates/core/src/format.rs` (variants Jpeg, Png, Webp, Avif, Heic, Tiff, Gif, Svg, Pdf, Ico), with `is_input()`, `is_output()`, `extension()`, the capability flags from data-model.md (lossy, alpha, carries_exif, carries_icc), and serde serialization as lowercase strings matching `InputFormat`/`OutputFormat` in contracts/ipc.md
-- [ ] T013 Implement `detect_format(path)` in `crates/core/src/format.rs`, reading at most 4 KiB. Detect by:
+- [X] T012 Implement `Format` in `crates/core/src/format.rs` (variants Jpeg, Png, Webp, Avif, Heic, Tiff, Gif, Svg, Pdf, Ico), with `is_input()`, `is_output()`, `extension()`, the capability flags from data-model.md (lossy, alpha, carries_exif, carries_icc), and serde serialization as lowercase strings matching `InputFormat`/`OutputFormat` in contracts/ipc.md
+- [X] T013 Implement `detect_format(path)` in `crates/core/src/format.rs`, reading at most 4 KiB. Detect by:
   - Magic bytes: JPEG `FF D8 FF`, PNG signature, GIF87a/89a, TIFF `II*\0`/`MM\0*`, WebP `RIFF....WEBP`, PDF `%PDF-`
   - ISO-BMFF `ftyp` major and compatible brands: heic/heix/hevc/heim/heis/mif1/msf1 → Heic; avif/avis → Avif. Check AVIF first, because `mif1` also appears in AVIF files
   - SVG: optional UTF-8 BOM, optional `<?xml` prolog, comments, and DOCTYPE, then an `<svg` root
   - Never use the file extension (FR-002, research R13)
-- [ ] T014 Implement `inspect(path) -> SourceInfo` in `crates/core/src/format.rs`:
+- [X] T014 Implement `inspect(path) -> SourceInfo` in `crates/core/src/format.rs`:
   - Uses `detect_format`, then reads header-only fields: dimensions via `image::ImageReader::into_dimensions` for raster formats, `frame_count` for GIF/WebP/TIFF, `has_alpha`
   - PDF/SVG/HEIC fields stay `None` until their decoders add header probes
   - Returns `Unsupported` for unrecognized content (FR-004)
-- [ ] T015 Implement `CancelToken` (`Arc<AtomicBool>`), `ConvertCtx` (`check_cancelled`, a throttled `progress` capped at 10 updates per second, `notice`), `NoticeKind`, `OptionKind`, `ConversionOptions` (defaults: quality 90, Dpi150, X1, Combine, output_dir None, with range validation), `DecodedImage`, and the `Converter`, `Decoder`, and `Encoder` traits in `crates/core/src/converter.rs`, exactly as specified in contracts/core-api.md
-- [ ] T016 Implement `PipelineConverter` in `crates/core/src/converter.rs`. It composes `Decoder` → `normalize::prepare(images, target)` → `Encoder`, calls `ctx.check_cancelled()` between stages, and weights progress decode 0.45 / normalize 0.1 / encode 0.45 (research R1)
-- [ ] T017 Implement `Registry` in `crates/core/src/registry.rs`:
+- [X] T015 Implement `CancelToken` (`Arc<AtomicBool>`), `ConvertCtx` (`check_cancelled`, a throttled `progress` capped at 10 updates per second, `notice`), `NoticeKind`, `OptionKind`, `ConversionOptions` (defaults: quality 90, Dpi150, X1, Combine, output_dir None, with range validation), `DecodedImage`, and the `Converter`, `Decoder`, and `Encoder` traits in `crates/core/src/converter.rs`, exactly as specified in contracts/core-api.md
+- [X] T016 Implement `PipelineConverter` in `crates/core/src/converter.rs`. It composes `Decoder` → `normalize::prepare(images, target)` → `Encoder`, calls `ctx.check_cancelled()` between stages, and weights progress decode 0.45 / normalize 0.1 / encode 0.45 (research R1)
+- [X] T017 Implement `Registry` in `crates/core/src/registry.rs`:
   - Holds the `Vec<Box<dyn Decoder>>` and `Vec<Box<dyn Encoder>>` registered so far and builds a `PipelineConverter` for every pair where input ≠ output
   - `targets_for(format) -> Vec<Capability>` returns, per pair, the options and notices from the rules in data-model.md:
     - `quality` for JPG/WebP/AVIF output
@@ -82,51 +82,51 @@ adds decoders and encoders, and the registry and 57-pair matrix test expand auto
     - `transparencyFlattened` for an alpha source → JPG
     - `metadataDropped` for ICO/SVG output
   - Also implement `converter(in, out)`
-- [ ] T018 Implement output safety in `crates/core/src/output.rs` (research R14, FR-018/FR-020):
+- [X] T018 Implement output safety in `crates/core/src/output.rs` (research R14, FR-018/FR-020):
   - `StagedOutput` wraps a `tempfile` created with prefix `.largsform-` in the destination folder, with owner-only permissions on Unix
   - `NameReservations` tracks names claimed within a job
   - `StagedOutput::commit` calls `sync_all`, then `persist_noclobber` to `<stem>.<ext>`. On `AlreadyExists`, or when the name is already reserved, it retries `<stem> (1).<ext>`, `<stem> (2).<ext>`, and so on
   - Page outputs use `<stem>-page-<n>.<ext>`
   - Dropping an uncommitted `StagedOutput` deletes its temp file
-- [ ] T019 Add the staging journal to `crates/core/src/output.rs` (research R14, Constitution I v1.0.1):
+- [X] T019 Add the staging journal to `crates/core/src/output.rs` (research R14, Constitution I v1.0.1):
   - `StagingJournal::open(path)`. `StagedOutput` creation appends the staging file's absolute path (fsync), and commit or drop removes it
   - `cleanup_all()` deletes every journaled path that still exists and whose file name starts with `.largsform-`, then truncates the journal
   - The journal stores paths only
-- [ ] T020 Implement the EXIF utilities in `crates/core/src/metadata.rs` (research R11):
+- [X] T020 Implement the EXIF utilities in `crates/core/src/metadata.rs` (research R11):
   - `reset_orientation(exif: &mut [u8])` parses the TIFF header (II/MM), walks IFD0, and overwrites tag 0x0112's value with 1 in place. It returns `Ok(false)` when the tag is absent and never panics on malformed input
   - `MetadataBundle { exif, icc, xmp }`
   - `write_metadata(path_or_bytes, format, bundle)` uses the `img-parts` crate to insert EXIF + ICC + XMP into JPEG, PNG, and WebP outputs
-- [ ] T021 Implement `normalize::prepare(images, target, ctx)` in `crates/core/src/normalize.rs` (FR-006, FR-007, FR-014, research R12):
+- [X] T021 Implement `normalize::prepare(images, target, ctx)` in `crates/core/src/normalize.rs` (FR-006, FR-007, FR-014, research R12):
   1. Apply the EXIF orientation to the pixels (`image` `apply_orientation`), then `metadata::reset_orientation`
   2. For JPG output, flatten alpha onto white
   3. Convert to 8-bit with dithering when the target is 8-bit
   4. When the target cannot embed ICC (ICO, SVG, PDF), convert the source ICC to sRGB with `qcms`; otherwise keep the pixels and carry the ICC through
   5. Set `ImageReader` `Limits` to a 2 GiB maximum allocation, which maps to `TooLarge`
-- [ ] T022 Implement a minimal sequential `JobRunner::run(job, cancel, events)` in `crates/core/src/job.rs`:
+- [X] T022 Implement a minimal sequential `JobRunner::run(job, cancel, events)` in `crates/core/src/job.rs`:
   - For each item, run `converter.convert` inside `std::panic::catch_unwind(AssertUnwindSafe(..))`. A panic becomes `ConversionError::Internal`, the item is Failed, and the job continues (Constitution I, research R15). Set `panic = "unwind"` in the workspace `[profile.release]`
   - Commit the staged outputs through a shared `NameReservations`
   - Check the job `CancelToken` before starting each item. Once it is set, mark the current and remaining items `Cancelled`, drop the in-flight result, and finish the job as `Cancelled`
   - Emit `JobEvent::{ItemStarted, ItemProgress, ItemFinished, JobFinished}` in the order guaranteed by contracts/ipc.md, and return `JobSummary`
   - US2 extends this with parallelism, skipping, and per-item cancel
-- [ ] T023 [P] Add serde `camelCase` serialization for every IPC-facing type (`SourceInfo`→`SourceFile`, `OutputFile`, `ConversionError`, `JobEvent`, `JobSummary`, `NoticeKind`, `OptionKind`, `OutputFormat`) in `crates/core/src/lib.rs` re-exports, matching contracts/ipc.md field names exactly
+- [X] T023 [P] Add serde `camelCase` serialization for every IPC-facing type (`SourceInfo`→`SourceFile`, `OutputFile`, `ConversionError`, `JobEvent`, `JobSummary`, `NoticeKind`, `OptionKind`, `OutputFormat`) in `crates/core/src/lib.rs` re-exports, matching contracts/ipc.md field names exactly
 
 ### Core tests (foundational guarantees)
 
-- [ ] T024 [P] Write the detection tests in `crates/core/tests/detect.rs`:
+- [X] T024 [P] Write the detection tests in `crates/core/tests/detect.rs`:
   - Every format's magic and brand cases
   - A PNG renamed to `.jpg` is detected as PNG
   - SVG with a BOM, a prolog, and leading comments
   - AVIF carrying the `mif1` brand detects as AVIF
   - Random bytes, empty files, and 3-byte files return `Unsupported`
-- [ ] T025 [P] Write the output safety tests in `crates/core/tests/naming.rs` and `crates/core/tests/output_safety.rs`:
+- [X] T025 [P] Write the output safety tests in `crates/core/tests/naming.rs` and `crates/core/tests/output_safety.rs`:
   - Collision sequence `x.jpg` → `x (1).jpg` → `x (2).jpg`
   - Reservations within one batch (`a.heic` + `a.webp` → `a.jpg`, `a (1).jpg`)
   - Page naming
   - A dropped `StagedOutput` leaves no file
   - An existing file's bytes and mtime are unchanged after a colliding commit
   - The journal lists every uncommitted staging file. `cleanup_all()` removes leftovers from a simulated crash (a staging file created, then the process state discarded without drop) and never deletes a path whose name doesn't start with `.largsform-`
-- [ ] T026 [P] Write the EXIF patcher tests in `crates/core/tests/metadata.rs`: big- and little-endian EXIF blobs with orientations 1–8 are reset to 1 and other tags stay byte-identical. Truncated and garbage blobs return errors without panicking
-- [ ] T027 [P] Add cargo-fuzz targets in `crates/core/fuzz/` (`Cargo.toml` excluded from the workspace default members): `fuzz_targets/detect.rs` for `detect_format` + `reset_orientation`, and `fuzz_targets/decode.rs`, which feeds arbitrary bytes to every registered decoder and asserts the result is `Ok` or `Err`, never a panic. Seed the corpora from `tests/fixtures/samples/`. Add a nightly CI job in `.github/workflows/fuzz.yml` that runs each target for 10 minutes
+- [X] T026 [P] Write the EXIF patcher tests in `crates/core/tests/metadata.rs`: big- and little-endian EXIF blobs with orientations 1–8 are reset to 1 and other tags stay byte-identical. Truncated and garbage blobs return errors without panicking
+- [X] T027 [P] Add cargo-fuzz targets in `crates/core/fuzz/` (`Cargo.toml` excluded from the workspace default members): `fuzz_targets/detect.rs` for `detect_format` + `reset_orientation`, and `fuzz_targets/decode.rs`, which feeds arbitrary bytes to every registered decoder and asserts the result is `Ok` or `Err`, never a panic. Seed the corpora from `tests/fixtures/samples/`. Add a nightly CI job in `.github/workflows/fuzz.yml` that runs each target for 10 minutes
 - [ ] T028 Build the fixture corpus in `crates/core/tests/fixtures/samples/`, with provenance and licenses recorded in `crates/core/tests/fixtures/SOURCES.md`. Use only self-made or public-domain/CC0 files, each under 500 KB where possible:
   - JPG photos: `photo.jpg`; `gps.jpg` with camera, DateTimeOriginal, and GPS EXIF; `rotated-6.jpg` with orientation 6
   - PNG: `alpha.png`, `logo-flat.png` (flat colors), `logo-512.png` (square), `wide.png` (non-square), `png16.png` (16-bit)
@@ -145,27 +145,27 @@ adds decoders and encoders, and the registry and 57-pair matrix test expand auto
 
 ### Tauri shell & UI plumbing
 
-- [ ] T030 Implement app state and setup in `src-tauri/src/state.rs` and `src-tauri/src/lib.rs`:
+- [X] T030 Implement app state and setup in `src-tauri/src/state.rs` and `src-tauri/src/lib.rs`:
   - `AppState { registry: Arc<Registry>, sources: Mutex<HashMap<SourceId, SourceInfo>>, jobs: Mutex<HashMap<JobId, CancelToken>>, outputs_allow_list: Mutex<HashSet<PathBuf>>, next ids }`
   - Register the dialog and opener plugins and the commands from contracts/ipc.md
   - Open the `StagingJournal` at `app.path().app_data_dir()/staging-journal.txt` and run `cleanup_all()` at startup, before the first job is accepted
   - On `RunEvent::ExitRequested`, cancel every job, wait up to 2 s for workers, then call `cleanup_all()` again
-- [ ] T031 Implement the `add_files`, `remove_files`, and `get_targets` commands in `src-tauri/src/commands.rs`:
+- [X] T031 Implement the `add_files`, `remove_files`, and `get_targets` commands in `src-tauri/src/commands.rs`:
   - `add_files` canonicalizes paths, expands directories one level, de-duplicates against state, calls `core::inspect`, and returns `{added, duplicates, rejected}`
   - `get_targets` aggregates `targets_for` across the selected sources into `applicableTo`, `skipped`, `options`, and `notices`, per contracts/ipc.md
-- [ ] T032 Implement the `start_job` command in `src-tauri/src/commands.rs`:
+- [X] T032 Implement the `start_job` command in `src-tauri/src/commands.rs`:
   - Validates the options and that `outputDir` is writable (fail fast with `OutputNotWritable` or `InvalidOptions`)
   - Spawns `JobRunner::run` in `tokio::task::spawn_blocking` and forwards `JobEvent`s to the `Channel<JobEvent>`
   - Adds every committed output path to `outputs_allow_list`
-- [ ] T033 Implement the `open_output`, `reveal_output`, and `cancel_job` commands in `src-tauri/src/commands.rs`:
+- [X] T033 Implement the `open_output`, `reveal_output`, and `cancel_job` commands in `src-tauri/src/commands.rs`:
   - `open_output` and `reveal_output` reject paths that are not in `outputs_allow_list`, then call `tauri_plugin_opener`'s `open_path` and `reveal_item_in_dir`
   - `cancel_job` sets the job's `CancelToken` in `AppState.jobs` and returns immediately. The job's token is removed on `JobFinished`
-- [ ] T034 [P] Write the IPC contract snapshot test in `src-tauri/tests/ipc_contract.rs`. It serializes a sample of each IPC type and compares it with `specs/001-image-conversion-mvp/contracts/fixtures/*.json`; create those fixture JSON files in this task
-- [ ] T035 [P] Write the typed IPC client in `src/lib/ipc.ts` and type it against the same snapshots in `src/lib/ipc.test.ts`:
+- [X] T034 [P] Write the IPC contract snapshot test in `src-tauri/tests/ipc_contract.rs`. It serializes a sample of each IPC type and compares it with `specs/001-image-conversion-mvp/contracts/fixtures/*.json`; create those fixture JSON files in this task
+- [X] T035 [P] Write the typed IPC client in `src/lib/ipc.ts` and type it against the same snapshots in `src/lib/ipc.test.ts`:
   - The TS types from contracts/ipc.md
   - Wrappers `addFiles`, `removeFiles`, `getTargets`, `startJob` (creates a `Channel<JobEvent>` and passes an `onEvent` callback), `cancelJob`, `cancelItem`, `openOutput`, `revealOutput`
-- [ ] T036 [P] Implement the UI state store in `src/lib/state.svelte.ts` using Svelte 5 runes: the file list (ordered, reorderable), the selected target, options with defaults, per-item status, progress, outputs, and errors, the job status and summary, and an `announce(message)` queue
-- [ ] T037 [P] Implement the accessible app shell in `src/App.svelte` and `src/lib/components/LiveAnnouncer.svelte`:
+- [X] T036 [P] Implement the UI state store in `src/lib/state.svelte.ts` using Svelte 5 runes: the file list (ordered, reorderable), the selected target, options with defaults, per-item status, progress, outputs, and errors, the job status and summary, and an `announce(message)` queue
+- [X] T037 [P] Implement the accessible app shell in `src/App.svelte` and `src/lib/components/LiveAnnouncer.svelte`:
   - Landmarks (`header`, `main`) and a skip link
   - A polite `aria-live` region fed by `announce()`
   - Visible `:focus-visible` styles

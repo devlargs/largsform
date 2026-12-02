@@ -1,0 +1,39 @@
+{
+  "errorKinds": [
+    "unsupported",
+    "corrupt",
+    "tooLarge",
+    "protectedPdf",
+    "sourceMissing",
+    "outputNotWritable",
+    "diskFull",
+    "cancelled",
+    "internal"
+  ],
+  "formats": [
+    "jpg",
+    "png",
+    "webp",
+    "avif",
+    "heic",
+    "tiff",
+    "gif",
+    "svg",
+    "pdf",
+    "ico"
+  ],
+  "noticeKinds": [
+    "transparencyFlattened",
+    "stylizedTrace",
+    "metadataDropped",
+    "firstFrameOnly",
+    "firstImageOnly",
+    "externalSvgResourcesSkipped"
+  ],
+  "optionKinds": [
+    "quality",
+    "pdfDpi",
+    "svgScale",
+    "pdfLayout"
+  ]
+}

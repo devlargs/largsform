@@ -1,0 +1,38 @@
+{
+  "targets": [
+    {
+      "format": "jpg",
+      "applicableTo": [
+        1,
+        2
+      ],
+      "skipped": [
+        3
+      ],
+      "options": [
+        "quality"
+      ],
+      "notices": [
+        {
+          "kind": "transparencyFlattened",
+          "sourceIds": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "format": "pdf",
+      "applicableTo": [
+        1,
+        2,
+        3
+      ],
+      "skipped": [],
+      "options": [
+        "pdfLayout"
+      ],
+      "notices": []
+    }
+  ]
+}
