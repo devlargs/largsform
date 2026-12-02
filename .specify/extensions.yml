@@ -1,0 +1,11 @@
+# Project-local Spec Kit hooks.
+hooks:
+  before_specify:
+    - extension: git-flow
+      command: speckit.git.feature
+      enabled: true
+      optional: false
+      description: >-
+        Sync main with origin, ensure the long-lived `staging` branch exists, and create
+        feat/NNN-<short-name> from the latest main.
+      prompt: Create the feature branch for this specification
