@@ -34,7 +34,14 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["dmg", "app", "deb", "appimage", "nsis", "msi"],
+    "targets": [
+      "dmg",
+      "app",
+      "deb",
+      "appimage",
+      "nsis",
+      "msi"
+    ],
     "category": "Utility",
     "shortDescription": "Private, offline media converter",
     "icon": [
@@ -46,7 +53,12 @@
     ],
     "resources": {},
     "linux": {
-      "deb": { "depends": [] }
+      "deb": {
+        "depends": []
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
     }
   }
 }

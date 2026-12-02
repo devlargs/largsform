@@ -225,25 +225,25 @@ pass) and quickstart scenarios 1–5, 15, and 16 on each OS.
   - Report encoder progress per pass to `ctx.progress`
   - Add an AVIF case to the T042 metadata test (`gps.jpg` → AVIF keeps GPS)
 - [X] T048 [US1] Register the raster decoders (T043, T044) and encoders (T045–T047) in `Registry::new()` in `crates/core/src/registry.rs`, and confirm `targets_for(Tiff)` returns JPG, PNG, WebP, and AVIF and `targets_for(Jpeg)` excludes JPG
-- [ ] T049 [P] [US1] Build the `DropZone` component in `src/lib/components/DropZone.svelte`:
+- [X] T049 [P] [US1] Build the `DropZone` component in `src/lib/components/DropZone.svelte`:
   - Listens for `getCurrentWebview().onDragDropEvent` and shows a highlight on `over`
   - A visible "Add files…" button, which is the keyboard-accessible alternative (FR-001), opens `@tauri-apps/plugin-dialog` `open({ multiple: true, filters })`
   - Both paths call `addFiles`. Rejected files are announced with their message (FR-004)
-- [ ] T050 [P] [US1] Build `FileList.svelte` and `FileRow.svelte` in `src/lib/components/`. Each row shows:
+- [X] T050 [P] [US1] Build `FileList.svelte` and `FileRow.svelte` in `src/lib/components/`. Each row shows:
   - The name, detected format, dimensions, a thumbnail via `convertFileSrc` for JPG/PNG/GIF/WebP/AVIF (a format icon otherwise), and a remove button
   - A status badge with a text label, not color alone (FR-030)
   - Error text, and "Open" / "Show in folder" buttons when done (FR-021)
-- [ ] T051 [P] [US1] Build `TargetPicker.svelte` in `src/lib/components/`: a radio group of the formats from `getTargets` for the current files, with arrow-key navigation and an accessible name of "Convert to"
-- [ ] T052 [P] [US1] Build `OptionsPanel.svelte` and `NoticeBanner.svelte` in `src/lib/components/`:
+- [X] T051 [P] [US1] Build `TargetPicker.svelte` in `src/lib/components/`: a radio group of the formats from `getTargets` for the current files, with arrow-key navigation and an accessible name of "Convert to"
+- [X] T052 [P] [US1] Build `OptionsPanel.svelte` and `NoticeBanner.svelte` in `src/lib/components/`:
   - A quality slider (1–100, default 90, labelled, with a numeric input), shown only when `options` includes `quality`
   - An output folder choice, "Same as source" or "Choose folder…", using the dialog `open({ directory: true })` (FR-017)
   - `NoticeBanner` lists the pre-conversion notices (e.g. transparency flattened to white) in plain language
-- [ ] T053 [US1] Wire the single-file flow in `src/App.svelte`:
+- [X] T053 [US1] Wire the single-file flow in `src/App.svelte`:
   - Add file → choose target → Convert button (disabled until a target is set) → `startJob`
   - While converting, the Convert button becomes a Cancel button that calls `cancelJob` and announces "Conversion cancelled" (Constitution VI: every conversion is cancellable from the first release)
   - Update the row status from the channel events and announce "Converted <name> to <FORMAT>" or the error message
   - Move focus to the result's "Open" button on success
-- [ ] T054 [P] [US1] Write the UI tests in `src/lib/components/FileRow.test.ts`, `src/lib/components/TargetPicker.test.ts`, and `src/App.test.ts` with the IPC mocked:
+- [X] T054 [P] [US1] Write the UI tests in `src/lib/components/FileRow.test.ts`, `src/lib/components/TargetPicker.test.ts`, and `src/App.test.ts` with the IPC mocked:
   - Keyboard-only add → target → convert, and Cancel during a conversion
   - Statuses rendered as text
   - The error message shown

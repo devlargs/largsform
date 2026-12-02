@@ -46,7 +46,8 @@ channel. See [research.md](./research.md) for every technology decision.
 - WebdriverIO + `tauri-driver` E2E (Ubuntu/Windows)
 
 **Target Platform**:
-- macOS 11+ (universal: arm64 + x86_64)
+- macOS 11+ (universal: arm64 + x86_64), with Safari/WebKit 16+ installed (the UI bundle targets
+  `safari16` because Svelte 5 emits modern JavaScript)
 - Ubuntu 22.04+ x86_64 (webkit2gtk-4.1)
 - Windows 10/11 x86_64 (WebView2)
 

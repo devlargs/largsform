@@ -121,8 +121,9 @@ export class AppStore {
     };
   }
 
-  beginJob(jobId: number) {
-    this.jobId = jobId;
+  /** Resets rows for a new job. Called before `startJob`, since events can arrive before it returns. */
+  beginJob() {
+    this.jobId = null;
     this.running = true;
     this.cancelling = false;
     this.summary = null;
