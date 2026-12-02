@@ -79,3 +79,96 @@ fn bundle_normalizes_container_prefixes() {
     b.set_exif_from_container(b"not exif at all");
     assert!(b.exif.is_none());
 }
+
+// ---------------------------------------------------------------------------------------------
+// T042: end-to-end metadata checks
+// ---------------------------------------------------------------------------------------------
+
+mod common;
+
+use common::{convert, sample};
+use largsform_core::format::Format;
+use largsform_core::metadata::{read_exif, read_icc};
+
+/// Finds an ASCII tag value or GPS IFD presence in a TIFF blob by byte search (good enough for
+/// the synthetic fixtures, whose strings are unique).
+fn contains(hay: &[u8], needle: &[u8]) -> bool {
+    hay.windows(needle.len()).any(|w| w == needle)
+}
+
+fn has_gps_ifd(tiff: &[u8]) -> bool {
+    // GPSInfo pointer tag 0x8825, little-endian.
+    contains(tiff, &[0x25, 0x88, 0x04, 0x00])
+}
+
+#[test]
+fn gps_jpg_keeps_camera_date_and_gps() {
+    for target in [Format::Png, Format::Webp, Format::Avif] {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let out = convert(&sample("gps.jpg"), target, dir.path()).expect("convert");
+        let bytes = std::fs::read(&out[0].path).expect("read");
+        let exif = match target {
+            Format::Avif => heifer::read_metadata(&bytes)
+                .expect("meta")
+                .exif
+                .expect("avif exif"),
+            _ => read_exif(&bytes, target).expect("exif present"),
+        };
+        let exif = exif
+            [largsform_core::metadata::tiff_header_offset(&exif).expect("tiff header")..]
+            .to_vec();
+        assert!(contains(&exif, b"Largsform Test Camera"), "{target:?} Make");
+        assert!(contains(&exif, b"LTC-1"), "{target:?} Model");
+        assert!(
+            contains(&exif, b"2026:06:01 09:30:00"),
+            "{target:?} DateTimeOriginal"
+        );
+        assert!(has_gps_ifd(&exif), "{target:?} GPS");
+        assert_eq!(read_orientation(&exif), Some(1), "{target:?} orientation");
+    }
+}
+
+#[test]
+fn rotated_jpg_is_rotated_and_tag_reset() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let out = convert(&sample("rotated-6.jpg"), Format::Png, dir.path()).expect("convert");
+    let img = image::open(&out[0].path).expect("decode");
+    assert_eq!((img.width(), img.height()), (800, 600));
+    // The red marker must end up top-left after rotation.
+    let p = img.to_rgb8().get_pixel(10, 10).0;
+    assert!(p[0] > 180 && p[1] < 80 && p[2] < 80, "{p:?}");
+    let bytes = std::fs::read(&out[0].path).expect("read");
+    let exif = read_exif(&bytes, Format::Png).expect("exif");
+    assert_eq!(read_orientation(&exif), Some(1));
+}
+
+#[test]
+fn heic_p3_to_png_keeps_icc() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let src = std::fs::read(sample("iphone-10bit-p3.heic")).expect("read");
+    let icc = heifer::read_metadata(&src)
+        .expect("meta")
+        .icc_profile
+        .expect("source icc");
+    let out = convert(&sample("iphone-10bit-p3.heic"), Format::Png, dir.path()).expect("convert");
+    let bytes = std::fs::read(&out[0].path).expect("read");
+    assert_eq!(
+        read_icc(&bytes, Format::Png).as_deref(),
+        Some(icc.as_slice())
+    );
+    // 10-bit source keeps 16 bits per channel in PNG.
+    let img = image::open(&out[0].path).expect("decode");
+    assert_eq!(img.color(), image::ColorType::Rgb16);
+}
+
+#[test]
+fn alpha_png_to_jpg_is_white_where_transparent() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let out = convert(&sample("alpha.png"), Format::Jpeg, dir.path()).expect("convert");
+    let img = image::open(&out[0].path).expect("decode").to_rgb8();
+    let p = img.get_pixel(1, 1).0;
+    assert!(
+        p.iter().all(|&c| c > 245),
+        "corner should be white, got {p:?}"
+    );
+}

@@ -108,11 +108,12 @@ impl Format {
         )
     }
 
-    /// The format can embed an ICC color profile (research R12).
+    /// The output path embeds an ICC color profile (research R12). AVIF output is converted to
+    /// sRGB instead, because the AVIF encoder (`ravif`) cannot embed ICC profiles.
     pub fn carries_icc(self) -> bool {
         matches!(
             self,
-            Format::Jpeg | Format::Png | Format::Webp | Format::Avif | Format::Heic | Format::Tiff
+            Format::Jpeg | Format::Png | Format::Webp | Format::Heic | Format::Tiff
         )
     }
 
@@ -312,9 +313,7 @@ pub fn inspect(path: &Path) -> Result<SourceInfo> {
             info.height = Some(h);
             info.has_alpha = Some(image::ImageDecoder::color_type(&decoder).has_alpha());
             info.frame_count = match format {
-                Format::Gif => count_gif_frames(path).ok(),
-                Format::Webp => count_webp_frames(path).ok(),
-                Format::Tiff => count_tiff_pages(path).ok(),
+                Format::Gif | Format::Webp | Format::Tiff => Some(count_frames(path, format)),
                 _ => None,
             };
         }
@@ -324,6 +323,12 @@ pub fn inspect(path: &Path) -> Result<SourceInfo> {
             info.width = Some(hi.width);
             info.height = Some(hi.height);
             info.has_alpha = Some(hi.has_alpha);
+            if let Ok(file) = heifer::heifer_isobmff::HeifFile::parse(&bytes) {
+                let n = file.top_level_image_ids().len();
+                if n > 1 {
+                    info.frame_count = u32::try_from(n).ok();
+                }
+            }
         }
         // Filled in by the PDF and SVG decoders' probes (US3, US4).
         Format::Pdf => info.page_count = crate::decode::probe_pdf_pages(path),
@@ -336,6 +341,17 @@ pub fn inspect(path: &Path) -> Result<SourceInfo> {
         Format::Ico => return Err(ConversionError::for_path(ErrorKind::Unsupported, path)),
     }
     Ok(info)
+}
+
+/// Number of frames (GIF, WebP) or pages (TIFF); 1 when unknown or for other formats.
+pub fn count_frames(path: &Path, format: Format) -> u32 {
+    let n = match format {
+        Format::Gif => count_gif_frames(path),
+        Format::Webp => count_webp_frames(path),
+        Format::Tiff => count_tiff_pages(path),
+        _ => Ok(1),
+    };
+    n.unwrap_or(1)
 }
 
 /// Counts GIF image descriptors by walking the block structure (no pixel decoding).

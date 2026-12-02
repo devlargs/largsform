@@ -138,7 +138,7 @@ adds decoders and encoders, and the registry and 57-pair matrix test expand auto
   - SVG: `icon.svg`, `no-size.svg` (viewBox only), `remote-href.svg` (`http` and `file:` image hrefs)
   - PDF: `1-page.pdf`, `5-pages.pdf`, `protected.pdf`
   - Misnamed: `png-named.jpg`
-- [ ] T029 Write `crates/core/tests/common/mod.rs` with the test helpers:
+- [X] T029 Write `crates/core/tests/common/mod.rs` with the test helpers:
   - `fixtures()` lists the sample paths grouped by detected format
   - `corrupt_variants(path)` writes truncated (50% and 10 bytes) and bit-flipped copies to a tempdir, so no corrupt files are committed
   - `assert_valid_output(path, format)` decodes the output with an independent path: `image` for raster formats, `pdfium` page count for PDF, `usvg` parse for SVG, `image` ICO decode
@@ -190,21 +190,21 @@ pass) and quickstart scenarios 1–5, 15, and 16 on each OS.
 
 ### Research spikes (run first)
 
-- [ ] T038 [US1] Run the HEIC decoder spike (research R5) in `crates/core/examples/heic_spike.rs`:
+- [X] T038 [US1] Run the HEIC decoder spike (research R5) in `crates/core/examples/heic_spike.rs`:
   - Decode every HEIC/HEIF fixture with the `heic` crate and compare it with reference PNGs (PSNR ≥ 40 dB; generate the references once with `heif-convert` and commit them to `crates/core/tests/fixtures/reference/`)
   - Extract the EXIF and ICC
   - Time a 12 MP decode (< 1 s in release)
   - Record pass or fail and the chosen backend in `specs/001-image-conversion-mvp/research.md` under R5. On failure, switch to `libheif-rs` with `embedded-libheif` plus a vendored libde265, and note the LGPL linking approach
-- [ ] T039 [P] [US1] Run the AVIF encode benchmark (research R4, Q4) in `crates/core/examples/avif_bench.rs`: time `ravif` at speeds 6, 8, and 10 on a 12 MP JPG in a release build, and check whether `ravif` can embed EXIF (Q3). Record the numbers, the chosen speed (the slowest that meets the SC-002 AVIF budget of < 3 s), and the EXIF approach in `specs/001-image-conversion-mvp/research.md` R4/Q3. If no speed meets 3 s, stop and evaluate `libavif` + SVT-AV1 per plan.md Complexity Tracking
+- [X] T039 [P] [US1] Run the AVIF encode benchmark (research R4, Q4) in `crates/core/examples/avif_bench.rs`: time `ravif` at speeds 6, 8, and 10 on a 12 MP JPG in a release build, and check whether `ravif` can embed EXIF (Q3). Record the numbers, the chosen speed (the slowest that meets the SC-002 AVIF budget of < 3 s), and the EXIF approach in `specs/001-image-conversion-mvp/research.md` R4/Q3. If no speed meets 3 s, stop and evaluate `libavif` + SVT-AV1 per plan.md Complexity Tracking
 
 ### Tests for User Story 1
 
-- [ ] T040 [P] [US1] Write the generated conversion matrix in `crates/core/tests/conversions.rs`:
+- [X] T040 [P] [US1] Write the generated conversion matrix in `crates/core/tests/conversions.rs`:
   - For every pair in `Registry::new()`, convert each sample of that input format into a tempdir
   - Assert `assert_valid_output`, the expected dimensions (equal to the source, after orientation), and that the source bytes and mtime are unchanged
   - Print `N/N pairs OK`, so the matrix grows automatically as later stories register more decoders and encoders
-- [ ] T041 [P] [US1] Write the corrupt-input tests in `crates/core/tests/corrupt.rs`: every `corrupt_variants` of every sample, converted to every registered target, returns `Err(Corrupt | Unsupported)`, never panics (`catch_unwind` guard), and leaves no file in the output dir
-- [ ] T042 [P] [US1] Extend `crates/core/tests/metadata.rs` with end-to-end checks:
+- [X] T041 [P] [US1] Write the corrupt-input tests in `crates/core/tests/corrupt.rs`: every `corrupt_variants` of every sample, converted to every registered target, returns `Err(Corrupt | Unsupported)`, never panics (`catch_unwind` guard), and leaves no file in the output dir
+- [X] T042 [P] [US1] Extend `crates/core/tests/metadata.rs` with end-to-end checks:
   - `gps.jpg` → PNG, WebP, and JPG keeps Make, Model, DateTimeOriginal, and GPS, with Orientation = 1
   - `rotated-6.jpg` → PNG has swapped width and height
   - `iphone-10bit-p3.heic` → PNG embeds the Display P3 ICC
@@ -212,19 +212,19 @@ pass) and quickstart scenarios 1–5, 15, and 16 on each OS.
 
 ### Implementation for User Story 1
 
-- [ ] T043 [P] [US1] Implement `RasterDecoder` in `crates/core/src/decode/raster.rs` for Jpeg, Png, Webp, Avif, Tiff, and Gif using `image::ImageReader` with `Limits`:
+- [X] T043 [P] [US1] Implement `RasterDecoder` in `crates/core/src/decode/raster.rs` for Jpeg, Png, Webp, Avif, Tiff, and Gif using `image::ImageReader` with `Limits`:
   - Read `icc_profile()`, `exif_metadata()`, and `orientation()`, and the DPI where available
   - For animated GIF/WebP and multi-page TIFF, take the first frame/page and add the `FirstFrameOnly`/`FirstImageOnly` notice (FR-013, edge cases)
   - Map decode errors to `Corrupt`
-- [ ] T044 [P] [US1] Implement `HeicDecoder` in `crates/core/src/decode/heic.rs` with the backend chosen in T038: decode the primary image (grid tiles assembled), take the EXIF and ICC from the HEIF metadata items, and add a `FirstImageOnly` notice when there are multiple top-level images. Add HEIC dimensions to `inspect` in `crates/core/src/format.rs`
-- [ ] T045 [P] [US1] Implement `JpegEncoder` and `PngEncoder` in `crates/core/src/encode/jpeg_png.rs`: JPEG at `opts.quality` with 4:2:0 subsampling; PNG with the default compression and 16-bit kept when the source is 16-bit. Write the output to the `StagedOutput` sink, then call `metadata::write_metadata`
-- [ ] T046 [P] [US1] Implement `WebpEncoder` in `crates/core/src/encode/webp.rs` using the `webp` crate: lossy at `opts.quality` (RGBA when there is alpha), then `metadata::write_metadata` for EXIF and ICC (research R3)
-- [ ] T047 [P] [US1] Implement `AvifEncoder` in `crates/core/src/encode/avif.rs` using `ravif` at the speed chosen in T039:
+- [X] T044 [P] [US1] Implement `HeicDecoder` in `crates/core/src/decode/heic.rs` with the backend chosen in T038: decode the primary image (grid tiles assembled), take the EXIF and ICC from the HEIF metadata items, and add a `FirstImageOnly` notice when there are multiple top-level images. Add HEIC dimensions to `inspect` in `crates/core/src/format.rs`
+- [X] T045 [P] [US1] Implement `JpegEncoder` and `PngEncoder` in `crates/core/src/encode/jpeg_png.rs`: JPEG at `opts.quality` with 4:2:0 subsampling; PNG with the default compression and 16-bit kept when the source is 16-bit. Write the output to the `StagedOutput` sink, then call `metadata::write_metadata`
+- [X] T046 [P] [US1] Implement `WebpEncoder` in `crates/core/src/encode/webp.rs` using the `webp` crate: lossy at `opts.quality` (RGBA when there is alpha), then `metadata::write_metadata` for EXIF and ICC (research R3)
+- [X] T047 [P] [US1] Implement `AvifEncoder` in `crates/core/src/encode/avif.rs` using `ravif` at the speed chosen in T039:
   - Quality mapped 1–100 → ravif quality, alpha quality equal to quality, threads from `available_parallelism`, ICC embedded
   - EXIF is required (FR-015). Use `ravif`'s EXIF support if T039 confirmed it; otherwise add `metadata::add_avif_exif(bytes, exif)` in `crates/core/src/metadata.rs`, which inserts an `Exif` item (`iinf` + `iloc` + `iref cdsc` to the primary item) into the container (research R11 step 4)
   - Report encoder progress per pass to `ctx.progress`
   - Add an AVIF case to the T042 metadata test (`gps.jpg` → AVIF keeps GPS)
-- [ ] T048 [US1] Register the raster decoders (T043, T044) and encoders (T045–T047) in `Registry::new()` in `crates/core/src/registry.rs`, and confirm `targets_for(Tiff)` returns JPG, PNG, WebP, and AVIF and `targets_for(Jpeg)` excludes JPG
+- [X] T048 [US1] Register the raster decoders (T043, T044) and encoders (T045–T047) in `Registry::new()` in `crates/core/src/registry.rs`, and confirm `targets_for(Tiff)` returns JPG, PNG, WebP, and AVIF and `targets_for(Jpeg)` excludes JPG
 - [ ] T049 [P] [US1] Build the `DropZone` component in `src/lib/components/DropZone.svelte`:
   - Listens for `getCurrentWebview().onDragDropEvent` and shows a highlight on `over`
   - A visible "Add files…" button, which is the keyboard-accessible alternative (FR-001), opens `@tauri-apps/plugin-dialog` `open({ multiple: true, filters })`

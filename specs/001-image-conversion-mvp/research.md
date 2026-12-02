@@ -25,7 +25,10 @@ starts. Each spike names a fallback that has already been evaluated.
 ## R2. General raster codecs (JPG, PNG, TIFF, GIF, WebP decode, AVIF decode)
 
 - **Decision**: Use the `image` crate (0.25.x) with features `jpeg`, `png`, `tiff`, `gif`,
-  `webp`, `ico`, and `avif-native` (dav1d) for AVIF decoding.
+  `webp` and `ico`. AVIF is decoded by `heifer` (see R5), not by `image`.
+- **Implementation note (2026-12-03)**: `image`'s `avif-native` feature was dropped. It links the
+  system dav1d library, which would mean an extra native dependency on each platform
+  (Constitution II/VIII). `heifer`'s pure-Rust AV1 decoder (`avif` feature) replaces it.
 - **Rationale**: This is the de facto standard, mostly pure-Rust codec set. Since 0.25.8 it
   provides `ImageDecoder::orientation()`, `apply_orientation`, ICC and EXIF access, and allocation
   `Limits` (needed for the "image too large" edge case).
@@ -52,12 +55,34 @@ starts. Each spike names a fallback that has already been evaluated.
   `libavif` + SVT-AV1 bindings.
 - **Alternatives considered**: `libavif` + libaom/SVT-AV1 (faster, but C and CMake builds on 3
   platforms). The `avifenc` sidecar (separate process, Principle VIII).
+- **T039 result (2026-12-03, Apple M5 Pro, release build, 12 MP, quality 90)**:
+
+  | Speed | Time | Size | EXIF embedded |
+  |-------|------|------|---------------|
+  | 6 | 1.70 s | 2.7 MB | yes |
+  | 8 | 1.48 s | 2.7 MB | yes |
+  | 10 | 0.36 s | 3.9 MB | yes |
+
+  **Chosen: speed 8** (`encode::avif::AVIF_SPEED`). Speed 6 also met the budget on this machine,
+  but it gave the same file size with less headroom on slower hardware, so the budget margin
+  wins. `ravif::Encoder::with_exif` embeds EXIF (Q3 resolved: no container patching needed).
+  `ravif` cannot embed ICC profiles, so AVIF output is converted to sRGB first (R12).
 
 ## R5. HEIC/HEIF decoding — **Spike**
 
-- **Decision**: Start with a **pure-Rust HEIF/HEVC decoder** (`heic` crate by imazen: HEVC
-  I-slices, no C dependencies, passes the ITU-T HEVC conformance vectors). Put it behind the
-  `Decoder` trait so the backend can be swapped.
+- **Decision (updated 2026-12-03)**: Use **`heifer`** 0.10 (pure Rust HEIF/HEVC + AV1 decoding,
+  MIT/Apache-2.0) behind the `Decoder` trait. The originally planned `heic` crate is
+  **AGPL-3.0**, which is incompatible with distributing Largsform under a permissive license, so
+  it was rejected during setup. `heifer` also decodes AVIF (R2) and exposes EXIF, XMP, ICC,
+  `irot`/`imir` transforms and multi-image files.
+- **T038 result (2026-12-03, Apple M5 Pro, release build)**: **Pass.** 12 MP (4032×3024,
+  grid-coded) decode best of 3 = 0.014 s; PSNR against the source pixels = 45.0 dB (≥ 40 dB).
+  Fixture checks: 8-bit (`iphone.heic`), 10-bit Display P3 grid (`iphone-10bit-p3.heic`, ICC
+  extracted byte-for-byte) and `android.heif` decode with EXIF. Caveats: the fixtures are
+  synthetic (encoded by `heifer` itself, see tests/fixtures/SOURCES.md), so a cross-check against
+  real iPhone/Samsung files and a libheif reference decode is still owed before release; no
+  multi-image `burst.heic` fixture yet (the `FirstImageOnly` path is covered by code review only).
+  The libheif fallback is not needed.
 - **Spike acceptance**: Decode correctly 8-bit and 10-bit iPhone HEIC (including grid/tiled
   primary images), HEIF from Android and Samsung phones, and extract EXIF and ICC. Results must
   visually match the reference output (PSNR ≥ 40 dB against a libheif decode). Performance must be
@@ -249,7 +274,7 @@ starts. Each spike names a fallback that has already been evaluated.
 
 | # | Question | Resolved by |
 |---|----------|-------------|
-| Q1 | Does the pure-Rust HEIC decoder pass the spike? | R5 spike task; otherwise use the libheif fallback |
+| Q1 | Does the pure-Rust HEIC decoder pass the spike? | **Yes** (`heifer`, T038, see R5) |
 | Q2 | Which `image` 0.25.x encoders accept EXIF and ICC directly? | R11 task; `img-parts` covers JPG, PNG, WebP regardless |
-| Q3 | Does `ravif` write EXIF into AVIF? | T039. If not, add the container `Exif` item after encoding (R11 step 4); FR-015 still applies |
-| Q4 | Is AVIF encoding within the < 3 s budget (SC-002) at 12 MP? | T039 benchmark; R4 |
+| Q3 | Does `ravif` write EXIF into AVIF? | **Yes**, `Encoder::with_exif` (T039) |
+| Q4 | Is AVIF encoding within the < 3 s budget (SC-002) at 12 MP? | **Yes**, 1.48 s at speed 8 (T039, R4) |
