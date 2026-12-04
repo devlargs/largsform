@@ -1,26 +1,30 @@
 <!--
 Sync Impact Report
 ==================
-Version change: (unversioned template) → 1.0.0
-Bump rationale: Initial ratification; all placeholders replaced with concrete governance.
+Version change: 1.0.0 → 1.0.1
+Bump rationale: PATCH. Resolves an internal conflict between Principle I (temp files in
+the OS temp directory) and Principle IV (atomic rename into place), which cannot both hold
+when the destination is on a different volume. Clarifies where the single final-stage
+staging file may live and how it is cleaned up. No principle was added, removed, or
+redefined. Everything that complied with 1.0.0 still complies.
 
-Modified principles (template slot → adopted title):
-  - [PRINCIPLE_1_NAME] → I. Local-First Privacy & Security
-  - [PRINCIPLE_2_NAME] → II. Cross-Platform Parity
-  - [PRINCIPLE_3_NAME] → III. Pluggable Converter Architecture
-  - [PRINCIPLE_4_NAME] → IV. Never Destroy User Data
-  - [PRINCIPLE_5_NAME] → V. Pragmatic Testing
-Added principles:
-  - VI. Performance & Responsiveness
-  - VII. Accessibility (WCAG 2.1 AA)
-  - VIII. Simplicity / YAGNI
-Added sections:
-  - Technology & Platform Constraints (was [SECTION_2_NAME])
-  - Development Workflow & Quality Gates (was [SECTION_3_NAME])
+Modified principles:
+  - I. Local-First Privacy & Security: the temporary-file rule now permits a hidden,
+    owner-only staging file in the destination folder for the atomic final write, and
+    requires leftover staging files to be cleaned up on exit and at the next launch.
+  - IV. Never Destroy User Data: cross-reference to the Principle I staging-file rule.
+Added sections: none
 Removed sections: none
 
-Dependent templates: not modified by this command. They read the constitution
-at runtime (plan-template "Constitution Check" gate picks up principles I–VIII).
+Prior report (1.0.0): initial ratification of principles I–VIII, Technology & Platform
+Constraints, and Development Workflow & Quality Gates.
+
+Dependent artifacts:
+  - specs/001-image-conversion-mvp/plan.md: the Complexity Tracking row for "temp file in the
+    destination folder" is now compliant and can be removed (analysis finding C1).
+  - specs/001-image-conversion-mvp/tasks.md: still needs exit-time cleanup and a way for the
+    startup sweep to find leftover files (analysis finding I1).
+  - Templates: not modified. They read the constitution at runtime.
 
 Deferred TODOs: none
 -->
@@ -46,6 +50,13 @@ built with Rust and Tauri, installable on macOS, Ubuntu, and Windows.
   no remote content loaded into the webview.
 - Temporary files MUST be created in the OS temp directory with restrictive permissions
   and MUST be removed when a conversion finishes, fails, or is cancelled.
+- **Exception: final-stage staging file.** To allow the atomic write required by
+  Principle IV, the single file holding a conversion's finished output MAY be created in
+  the destination folder instead. It MUST be hidden (a dot-prefixed name unique to the app),
+  readable and writable only by the current user, and deleted if the conversion fails or is
+  cancelled. Staging files left behind by a crash or forced quit MUST be deleted when the
+  app exits normally and at the next launch. All other intermediate data MUST stay in the
+  OS temp directory.
 
 Rationale: People convert private photos, contracts, and recordings. Keeping everything
 local is the core product promise and removes a whole class of security risks.
@@ -83,7 +94,8 @@ growing. A uniform interface keeps each new format cheap to add and isolated fro
 
 - Source files MUST NEVER be modified, moved, or deleted by a conversion.
 - Output MUST be written to a temporary file and atomically renamed into place only on
-  success; a failed or cancelled conversion MUST NOT leave partial output behind.
+  success; a failed or cancelled conversion MUST NOT leave partial output behind. The
+  staging file follows the Principle I exception.
 - Existing files MUST NOT be overwritten silently. The default is a non-colliding name
   (e.g., `photo (1).png`); overwriting requires an explicit user choice.
 - Every failure MUST produce an actionable, human-readable error (what failed, which
@@ -196,4 +208,4 @@ cross-platform risk.
 - **Review cadence**: Revisit the constitution when a principle is repeatedly waived or
   when platform targets change.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
+**Version**: 1.0.1 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03

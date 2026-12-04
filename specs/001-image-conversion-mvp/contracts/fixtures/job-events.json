@@ -1,0 +1,51 @@
+[
+  {
+    "type": "itemStarted",
+    "sourceId": 1
+  },
+  {
+    "type": "itemProgress",
+    "sourceId": 1,
+    "progress": 0.5
+  },
+  {
+    "type": "itemFinished",
+    "sourceId": 1,
+    "status": "done",
+    "outputs": [
+      {
+        "path": "/Users/me/Pictures/IMG_0001.jpg",
+        "format": "jpg",
+        "sourceIds": [
+          1
+        ]
+      }
+    ],
+    "notices": [
+      "firstImageOnly"
+    ]
+  },
+  {
+    "type": "itemFinished",
+    "sourceId": 2,
+    "status": "failed",
+    "outputs": [],
+    "error": {
+      "kind": "corrupt",
+      "message": "“broken.webp” appears to be damaged or incomplete, so it couldn't be read. Try exporting it again from the app that created it.",
+      "detail": "unexpected EOF"
+    },
+    "notices": []
+  },
+  {
+    "type": "jobFinished",
+    "jobId": 7,
+    "status": "completed",
+    "summary": {
+      "succeeded": 1,
+      "failed": 1,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  }
+]

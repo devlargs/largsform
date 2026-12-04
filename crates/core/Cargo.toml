@@ -1,0 +1,29 @@
+[package]
+name = "largsform-core"
+description = "Local-first image and PDF conversion engine for Largsform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+image.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+tempfile.workspace = true
+heifer = { version = "0.10", default-features = false, features = ["avif"] }
+img-parts = "0.4"
+qcms = "0.3"
+webp = "0.3"
+ravif = "0.13"
+rgb = "0.8.53"
+
+[dev-dependencies]
+serde_json = "1"
+# HEVC encoder for examples/make_fixtures.rs only (features unify with the decoder dependency).
+heifer = { version = "0.10", default-features = false, features = ["avif", "encoder"] }
+
+[lints]
+workspace = true
+

@@ -1,0 +1,31 @@
+# Rust
+target/
+**/*.rs.bk
+*.rlib
+*.prof*
+
+# Node / frontend
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.env*
+!.env.example
+
+# Tauri
+src-tauri/gen/
+src-tauri/resources/pdfium/
+
+# Fuzzing
+crates/core/fuzz/target/
+crates/core/fuzz/corpus/
+crates/core/fuzz/artifacts/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/

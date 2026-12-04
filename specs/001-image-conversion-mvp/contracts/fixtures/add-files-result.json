@@ -1,0 +1,26 @@
+{
+  "added": [
+    {
+      "id": 1,
+      "path": "/Users/me/Pictures/IMG_0001.heic",
+      "name": "IMG_0001.heic",
+      "format": "heic",
+      "sizeBytes": 2345678,
+      "width": 4032,
+      "height": 3024,
+      "hasAlpha": false
+    }
+  ],
+  "duplicates": [
+    "/Users/me/Pictures/IMG_0002.heic"
+  ],
+  "rejected": [
+    {
+      "path": "/Users/me/notes.txt",
+      "error": {
+        "kind": "unsupported",
+        "message": "“notes.txt” isn't a supported file. Largsform can convert HEIC, WebP, AVIF, JPG, PNG, TIFF, GIF, SVG and PDF files."
+      }
+    }
+  ]
+}

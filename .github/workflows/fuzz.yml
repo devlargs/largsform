@@ -1,0 +1,30 @@
+name: Fuzz
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # nightly
+  workflow_dispatch:
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [detect, decode]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --locked
+      - name: Seed corpus from fixtures
+        run: |
+          mkdir -p crates/core/fuzz/corpus/${{ matrix.target }}
+          cp crates/core/tests/fixtures/samples/* crates/core/fuzz/corpus/${{ matrix.target }}/ || true
+      - name: Fuzz for 10 minutes
+        working-directory: crates/core/fuzz
+        run: cargo fuzz run ${{ matrix.target }} -- -max_total_time=600 -rss_limit_mb=4096
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-artifacts-${{ matrix.target }}
+          path: crates/core/fuzz/artifacts/
